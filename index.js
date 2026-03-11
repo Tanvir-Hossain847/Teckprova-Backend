@@ -65,25 +65,25 @@ const client = new MongoClient(uri, {
 });
 
 app.get('/', (req, res) => {
-    res.send("the server is running from port 4000");
+    res.send("the server is running from port 4000 Tekprova");
 });
 
 async function run() {
     try {
         await client.connect();
 
-        const AssetsMine = client.db("Tekprova");
-        const collection = AssetsMine.collection("projects");
+        const tekprova = client.db("Tekprova");
+        const collection = tekprova.collection("projects");
 
         // post operations (protected - admin only)
-        app.post('/assets', verifyToken, verifyAdmin, async(req, res) => {
+        app.post('/projects', async(req, res) => {
             const newAsset = req.body;
             const result = await collection.insertOne(newAsset);
             res.send(result);
         });
 
         //delete operations (protected - admin only)
-        app.delete('/assets/:id', verifyToken, verifyAdmin, async(req, res) => {
+        app.delete('/projects/:id', verifyToken, verifyAdmin, async(req, res) => {
             const id = req.params.id;
             const query = {_id: new ObjectId(id)};
             const result = await collection.deleteOne(query);
@@ -91,7 +91,7 @@ async function run() {
         });
 
         // update operations (protected - admin only)
-        app.patch('/assets/:id', verifyToken, verifyAdmin, async (req, res) => {
+        app.patch('/projects/:id', verifyToken, verifyAdmin, async (req, res) => {
             const id = req.params.id;
             const query = {_id: new ObjectId(id)};
             const updateNEW = req.body;
@@ -107,14 +107,14 @@ async function run() {
         });
 
         //get operations (public)
-        app.get('/assets', async (req, res) => {
+        app.get('/projects', async (req, res) => {
             const cursor = collection.find().sort({price: 1});
             const result = await cursor.toArray();
             res.send(result);
         });
 
         //get a single (public)
-        app.get('/assets/:id', async (req, res) => {
+        app.get('/projects/:id', async (req, res) => {
             const id = req.params.id;
             const query = {_id: new ObjectId(id)};
             const result = await collection.findOne(query);
